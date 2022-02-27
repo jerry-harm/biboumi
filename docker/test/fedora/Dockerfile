@@ -24,6 +24,7 @@ postgresql-devel \
 lcov \
 libasan \
 libubsan \
+catch \
 valgrind \
 python3-pip \
 python3-lxml \
@@ -39,4 +40,4 @@ rpmdevtools \
 RUN pip3 install --break-system-packages slixmpp
 
 # Install oragono, for e2e tests
-RUN wget "https://github.com/oragono/oragono/releases/download/v2.0.0/oragono-2.0.0-linux-x64.tar.gz" && tar xvf oragono-2.0.0-linux-x64.tar.gz && cp oragono-2.0.0-linux-x64/oragono /usr/local/bin
+RUN wget "https://github.com/ergochat/ergo/releases/download/v2.0.0/oragono-2.0.0-linux-x64.tar.gz" && tar xvf oragono-2.0.0-linux-x64.tar.gz && cp oragono-2.0.0-linux-x64/oragono /usr/local/bin

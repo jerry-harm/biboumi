@@ -1,4 +1,4 @@
-#include "catch.hpp"
+#include "catch2/catch_test_macros.hpp"
 
 #include <irc/iid.hpp>
 #include <irc/irc_user.hpp>

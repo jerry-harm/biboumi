@@ -20,6 +20,7 @@ botan3-dev \
 util-linux-dev \
 libgcrypt-dev \
 postgresql-dev \
+catch2-3 \
 valgrind \
 py3-pip \
 py3-lxml \
