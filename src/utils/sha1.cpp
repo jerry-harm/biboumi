@@ -13,6 +13,7 @@
 # include <vector>
 # include <iomanip>
 # include <sstream>
+# include <cstdint>
 #endif
 
 std::string sha1(const std::string& input)
