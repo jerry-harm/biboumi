@@ -174,7 +174,7 @@ IrcClient::IrcClient(std::shared_ptr<Poller>& poller, std::string hostname,
   for (auto it = ports.rbegin(); it != ports.rend(); ++it)
     this->ports_to_try.emplace(*it, true);
 # endif // BOTAN_FOUND
-  ports =  = utils::split(options.col<Database::Ports>(), ';', false);
+  ports = utils::split(options.col<Database::Ports>(), ';', false);
   for (auto it = ports.rbegin(); it != ports.rend(); ++it)
     this->ports_to_try.emplace(*it, false);
 #else  // not USE_DATABASE
