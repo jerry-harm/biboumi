@@ -168,20 +168,21 @@ IrcClient::IrcClient(std::shared_ptr<Poller>& poller, std::string hostname,
   auto options = Database::get_irc_server_options(this->bridge.get_bare_jid(),
                                                   this->get_hostname());
   std::vector<std::string> ports = utils::split(options.col<Database::Ports>(), ';', false);
-  for (auto it = ports.rbegin(); it != ports.rend(); ++it)
-    this->ports_to_try.emplace(*it, false);
+
 # ifdef BOTAN_FOUND
   ports = utils::split(options.col<Database::TlsPorts>(), ';', false);
   for (auto it = ports.rbegin(); it != ports.rend(); ++it)
     this->ports_to_try.emplace(*it, true);
 # endif // BOTAN_FOUND
-
+  for (auto it = ports.rbegin(); it != ports.rend(); ++it)
+    this->ports_to_try.emplace(*it, false);
 #else  // not USE_DATABASE
-  this->ports_to_try.emplace("6667", false); // standard non-encrypted port
+  
 # ifdef BOTAN_FOUND
   this->ports_to_try.emplace("6670", true);  // non-standard but I want it for some servers
   this->ports_to_try.emplace("6697", true);  // standard encrypted port
 # endif // BOTAN_FOUND
+  this->ports_to_try.emplace("6667", false); // standard non-encrypted port
 #endif // USE_DATABASE
 }
 
