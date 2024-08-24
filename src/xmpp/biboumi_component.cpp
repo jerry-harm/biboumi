@@ -954,7 +954,7 @@ void BiboumiComponent::send_self_disco_info(const std::string& id, const std::st
     XmlSubNode query(iq, "query");
     query["xmlns"] = DISCO_INFO_NS;
     XmlSubNode identity(query, "identity");
-    identity["category"] = "conference";
+    identity["category"] = "gateway";
     identity["type"] = "irc";
     identity["name"] = "Biboumi XMPP-IRC gateway";
     for (const char *ns: {DISCO_INFO_NS, MUC_NS, ADHOC_NS, PING_NS, MAM_NS, VERSION_NS, STABLE_MUC_ID_NS})
@@ -978,7 +978,7 @@ void BiboumiComponent::send_irc_server_disco_info(const std::string& id, const s
     XmlSubNode query(iq, "query");
     query["xmlns"] = DISCO_INFO_NS;
     XmlSubNode identity(query, "identity");
-    identity["category"] = "conference";
+    identity["category"] = "gateway";
     identity["type"] = "irc";
     identity["name"] = "IRC server " + from.local + " over Biboumi";
     for (const char *ns: {DISCO_INFO_NS, MUC_NS, ADHOC_NS, PING_NS, MAM_NS, VERSION_NS, STABLE_MUC_ID_NS})
