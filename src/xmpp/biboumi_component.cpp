@@ -979,7 +979,7 @@ void BiboumiComponent::send_irc_server_disco_info(const std::string& id, const s
     query["xmlns"] = DISCO_INFO_NS;
     XmlSubNode identity(query, "identity");
     identity["category"] = "conference";
-    identity["type"] = "irc";
+    identity["type"] = "text";
     identity["name"] = "IRC server " + from.local + " over Biboumi";
     for (const char *ns: {DISCO_INFO_NS, MUC_NS, ADHOC_NS, PING_NS, MAM_NS, VERSION_NS, STABLE_MUC_ID_NS})
       {
