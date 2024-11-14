@@ -38,7 +38,7 @@ Florent Le Coz (louiz’) <louiz@louiz.org>
 Contact/Support
 ---------------
 * XMPP ChatRoom: biboumi@muc.poez.io
-* Report a bug:  https://lab.louiz.org/louiz/biboumi/issues/new
+* Report a bug: https://codeberg.org/poezio/biboumi/issues
 
 Also, see the `contributing`_ page.
 
