@@ -1,5 +1,7 @@
 # Exclude page pipeline to be run on "pages" branch
 when:
+  path:
+    include: ["CMakeLists.txt", ".woodpecker/docs.yaml", "doc/**/*"]
   event: [pull_request, push]
 
 clone:
