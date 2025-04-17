@@ -33,7 +33,7 @@ RUN apk add --no-cache libidn libpq libstdc++ libuuid postgresql-libs \
 COPY --from=builder /etc/biboumi /etc/biboumi
 COPY --from=builder /usr/bin/biboumi /usr/bin/biboumi
 
-COPY ./biboumi.cfg /etc/biboumi/biboumi.cfg
+COPY ./docker/biboumi/alpine/biboumi.cfg /etc/biboumi/biboumi.cfg
 
 RUN adduser biboumi -D -h /home/biboumi && \
     mkdir /var/lib/biboumi && \
