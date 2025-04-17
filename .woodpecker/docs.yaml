@@ -41,8 +41,8 @@ steps:
       # Commit and push all static files with pipeline started timestamp
       - cd pages
       - git add .
-      - git commit -m "CI ${CI_COMMIT_SHA}"
-      - git push
+      - git commit -m "CI ${CI_COMMIT_SHA}" || true
+      - git push || true
     when:
       - event: push
         branch: master
