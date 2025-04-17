@@ -1,0 +1,22 @@
+when:
+  event: [ push ]
+  branch: master
+  path:
+    include: ["docker/packaging/**/*", ".woodpecker/containers-packaging.yaml"]
+
+matrix:
+  PACKAGING_IMAGE:
+    - archlinux
+    - debian
+
+steps:
+  biboumi-package-image:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: codeberg.org/biboumi/ci-package
+      registry: codeberg.org
+      dockerfile: docker/packaging/${PACKAGING_IMAGE}/Dockerfile
+      tag: ${PACKAGING_IMAGE}
+      username: bibou
+      password:
+        from_secret: codeberg_token

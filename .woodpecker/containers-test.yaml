@@ -1,0 +1,23 @@
+when:
+  event: [ push ]
+  branch: master
+  path:
+    include: ["docker/test/**/*", ".woodpecker/containers-test.yaml"]
+
+matrix:
+  TEST_IMAGE:
+    - alpine
+    - debian
+    - fedora
+
+steps:
+  biboumi-test-image:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: codeberg.org/biboumi/ci-test
+      registry: codeberg.org
+      dockerfile: docker/test/${TEST_IMAGE}/Dockerfile
+      tag: ${TEST_IMAGE}
+      username: bibou
+      password:
+        from_secret: codeberg_token
