@@ -17,10 +17,10 @@ steps:
   biboumi-test-image:
     image: woodpeckerci/plugin-docker-buildx
     settings:
-      repo: codeberg.org/biboumi/ci-test
+      repo: codeberg.org/biboumi/ci-test-${TEST_IMAGE}
       registry: codeberg.org
       dockerfile: docker/test/${TEST_IMAGE}/Dockerfile
-      tag: ${TEST_IMAGE}
+      tag: latest
       username: bibou
       password:
         from_secret: codeberg_token

@@ -16,10 +16,10 @@ steps:
   biboumi-package-image:
     image: woodpeckerci/plugin-docker-buildx
     settings:
-      repo: codeberg.org/biboumi/ci-package
+      repo: codeberg.org/biboumi/ci-package-${PACKAGING_IMAGE}
       registry: codeberg.org
       dockerfile: docker/packaging/${PACKAGING_IMAGE}/Dockerfile
-      tag: ${PACKAGING_IMAGE}
+      tag: latest
       username: bibou
       password:
         from_secret: codeberg_token
