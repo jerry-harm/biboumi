@@ -2,6 +2,9 @@ when:
   event: [ push ]
   branch: master
 
+labels:
+  platform: linux/amd64
+
 matrix:
   PROD_IMAGE:
     - alpine

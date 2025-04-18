@@ -4,6 +4,9 @@ when:
   path:
     include: ["docker/packaging/**/*", ".woodpecker/containers-packaging.yaml"]
 
+labels:
+  platform: linux/amd64
+
 matrix:
   PACKAGING_IMAGE:
     - archlinux

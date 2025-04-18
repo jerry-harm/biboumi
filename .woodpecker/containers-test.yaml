@@ -4,6 +4,9 @@ when:
   path:
     include: ["docker/test/**/*", ".woodpecker/containers-test.yaml"]
 
+labels:
+  platform: linux/amd64
+
 matrix:
   TEST_IMAGE:
     - alpine

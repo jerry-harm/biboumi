@@ -4,6 +4,9 @@ when:
     include: ["CMakeLists.txt", ".woodpecker/docs.yaml", "doc/**/*"]
   event: [pull_request, push]
 
+labels:
+  platform: linux/amd64
+
 clone:
   - name: git
     image: woodpeckerci/plugin-git
