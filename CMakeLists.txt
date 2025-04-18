@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5)
 
 project(biboumi)
 
@@ -292,7 +292,8 @@ endforeach()
 #
 include(ExternalProject)
 ExternalProject_Add(catch
-  GIT_REPOSITORY "https://lab.louiz.org/louiz/Catch.git"
+  GIT_REPOSITORY "https://codeberg.org/poezio/Catch.git"
+  GIT_TAG "v1.5.9"
   PREFIX "external"
   UPDATE_COMMAND ""
   CONFIGURE_COMMAND ""
