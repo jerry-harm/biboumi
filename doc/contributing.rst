@@ -2,10 +2,7 @@
 Contributing to biboumi
 #######################
 
-Biboumi’s main workplace is at https://lab.louiz.org/louiz/biboumi
-
-The repository is also mirrored on other websites, for example on github,
-but that’s mainly for the convenience of users.
+Biboumi’s main workplace is at https://codeberg.org/poezio/biboumi
 
 Before doing anything, you can come on the `XMPP chatroom`_ to discuss your
 changes, issues or ideas.
@@ -14,8 +11,7 @@ changes, issues or ideas.
 Bug reports, feature requests
 -----------------------------
 
-To open a bug report, or a feature request, please do so on `our gitlab’s
-bug tracker`_.
+To open a bug report, or a feature request, please do so on `our bug tracker`_.
 
 If the bug you’re reporting is about a bad behaviour of biboumi when some XMPP
 or IRC events occur, please try to reproduce the issue with a biboumi running
@@ -34,10 +30,10 @@ Code
 
 To contribute code, you can do so using git: commit your changes on any
 publicly available git repository and communicate us its address.  This can
-be done with a `gitlab merge request`_, or a `github pull request`_ or just
+be done with a `codeberg merge request`_ or just
 by sending a message into the `XMPP chatroom`_.
 
-It is suggested that you use gitlab’s merge requests: this will
+It is suggested that you use codeberg’s merge requests: this will
 automatically run our continuous integration tests.
 
 It is also recommended to add some unit or end-to-end tests for the proposed
@@ -49,7 +45,7 @@ Tests
 
 There are two test suites for biboumi:
 
-- unit tests that can be run simply using `make check`.
+- unit tests that can be run simply using ``make check``.
   These tests use the Catch2 test framework, are written in pure C++
   and they should always succeed, in all possible build configuration.
 
@@ -59,7 +55,7 @@ There are two test suites for biboumi:
   Read more about these tests in the specific documentation TODO.
 
 All these tests automatically run with various configurations, on various
-platforms, using gitlab CI.
+platforms, using woodpecker CI.
 
 
 Coding style
@@ -74,9 +70,8 @@ Please try to follow the existing style:
 - Everything else is in snake_case.
 
 
-.. _our gitlab’s bug tracker: https://lab.louiz.org/louiz/biboumi/issues/new
-.. _gitlab merge request: https://lab.louiz.org/louiz/biboumi/merge_requests/new
-.. _github pull request: https://github.com/louiz/biboumi/pulls
+.. _our bug tracker: https://codeberg.org/poezio/biboumi/issues/new
+.. _codeberg merge request: https://codeberg.org/poezio/biboumi/compare/master...master
 .. _XMPP chatroom: xmpp:biboumi@muc.poez.io
 .. _Dockerfile.base: docker/biboumi-test/fedora/Dockerfile.base
 .. _Dockerfile: docker/biboumi-test/fedora/Dockerfile
