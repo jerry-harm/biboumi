@@ -16,11 +16,8 @@ steps:
   build:
     image: docker.io/alpine:3.21
     commands:
-      # Must install all of biboumi's dependencies to satisfy cmake
-      - apk add --no-cache --virtual .build py3-sphinx py3-sphinx_rtd_theme cmake expat-dev g++ git libidn-dev make postgresql-dev python3 sqlite-dev udns-dev util-linux-dev botan-dev
-      - mkdir -p build
-      - cd build
-      - cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DWITH_BOTAN=1 -DWITH_SQLITE3=1 -DWITH_LIBIDN=1 -DWITH_POSTGRESQL=1
+      - apk add --no-cache py3-sphinx py3-sphinx_rtd_theme make
+      - cd doc
       - make html
     when:
       event: [pull_request, push]
@@ -37,7 +34,7 @@ steps:
       - git config --global user.name "CI"
       - git clone https://$CODEBERG_TOKEN@codeberg.org/biboumi/pages.git pages
       # Copy build step output to repository folder
-      - cp -ar build/html/* pages/doc/
+      - cp -ar doc/_build/html/* pages/doc/
       # Needed for custom domains
       - cp .domains pages || true # Ignore if it doesn't exist
       # Commit and push all static files with pipeline started timestamp
