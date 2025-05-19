@@ -155,7 +155,7 @@ IrcClient::IrcClient(std::shared_ptr<Poller>& poller, std::string hostname,
   bridge(bridge),
   welcomed(false),
   chanmodes({"", "", "", ""}),
-  chantypes({'#', '&'}),
+  chantypes({'&', '#', '+', '!'}),
   tokens_bucket(this->get_throttle_limit(), 1s, [this]() {
     if (message_queue.empty())
       return true;

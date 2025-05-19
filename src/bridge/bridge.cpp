@@ -1160,7 +1160,7 @@ std::set<char> Bridge::get_chantypes(const std::string& hostname) const
 {
   IrcClient* irc = this->find_irc_client(hostname);
   if (!irc)
-    return {'#', '&'};
+    return {'&', '#', '+', '!'};
   return irc->get_chantypes();
 }
 

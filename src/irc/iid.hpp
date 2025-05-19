@@ -20,7 +20,7 @@ class Bridge;
  * It’s possible to have an empty-string server, but it makes no sense in
  * biboumi’s context.
  *
- * Assuming the chantypes are '#' and '&':
+ * Assuming the chantypes are '&', '#', '+' and '!':
  *
  * #test%irc.example.org has :
  * - local: "#test" (the # is part of the name, it could very well be absent, or & (for example) instead)

@@ -47,7 +47,7 @@ namespace Catch
 
 TEST_CASE("Iid creation")
 {
-    const std::set<char> chantypes {'#', '&'};
+    const std::set<char> chantypes {'&', '#', '+', '!'};
     Iid iid1("foo%irc.example.org", chantypes);
     CHECK(std::to_string(iid1) == "foo%irc.example.org");
     CHECK(iid1.get_local() == "foo");
@@ -95,7 +95,7 @@ TEST_CASE("Iid creation in fixed_server mode")
 {
     Config::set("fixed_irc_server", "fixed.example.com", false);
 
-    const std::set<char> chantypes {'#', '&'};
+    const std::set<char> chantypes {'&', '#', '+', '!'};
     Iid iid1("foo%irc.example.org", chantypes);
     CHECK(std::to_string(iid1) == "foo%irc.example.org");
     CHECK(iid1.get_local() == "foo%irc.example.org");
