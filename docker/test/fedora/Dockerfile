@@ -1,8 +1,9 @@
 # This Dockerfile creates a docker image suitable to run biboumi’s build and
 # tests.  For example, it can be used on with gitlab-ci.
 
-FROM fedora:latest
+FROM docker.io/fedora:latest
 
+ARG ERGO_VERSION=2.16.0
 ENV LC_ALL=C.UTF-8
 
 # TODO: upgrade to botan3
@@ -39,5 +40,5 @@ rpmdevtools \
 # Install slixmpp, for e2e tests
 RUN pip3 install --break-system-packages slixmpp
 
-# Install oragono, for e2e tests
-RUN wget "https://github.com/ergochat/ergo/releases/download/v2.0.0/oragono-2.0.0-linux-x64.tar.gz" && tar xvf oragono-2.0.0-linux-x64.tar.gz && cp oragono-2.0.0-linux-x64/oragono /usr/local/bin
+# Install ergo, for e2e tests
+RUN wget "https://github.com/ergochat/ergo/releases/download/v${ERGO_VERSION}/ergo-${ERGO_VERSION}-linux-x86_64.tar.gz" && tar xvf ergo-${ERGO_VERSION}-linux-x86_64.tar.gz && cp -r ergo-${ERGO_VERSION}-linux-x86_64 /usr/local/lib/ergo && ln -s /usr/local/lib/ergo/ergo /usr/local/bin/ergo
