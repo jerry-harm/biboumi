@@ -9,6 +9,8 @@ For users
   can still use the in-room JID (#chan%irc@biboumi/NickName) to send a
   private message but the response you will receive will come from
   nickname%irc@biboumi.
+- Message Correction (XEP-0308) no longer works, and will instead return an
+  error when the user attempts to.
 
 For admins
 ----------

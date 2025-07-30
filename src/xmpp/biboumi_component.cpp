@@ -295,6 +295,15 @@ void BiboumiComponent::handle_message(const Stanza& stanza)
                               error_type, error_name, error_text);
     });
   const XmlNode* body = stanza.get_child("body", COMPONENT_NS);
+  const XmlNode* replace = stanza.get_child("replace", MESSAGE_CORRECT_NS);
+
+  if (replace)
+  {
+    error_type = "cancel";
+    error_name = "feature-not-implemented";
+    error_text = "This room is mapped from IRC, which does not support message correction.";
+    return;
+  }
 
   try {                         // catch IRCNotConnected exceptions
   if (type == "groupchat" && iid.type == Iid::Type::Channel)
