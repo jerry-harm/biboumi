@@ -11,6 +11,9 @@ For users
   nickname%irc@biboumi.
 - Message Correction (XEP-0308) no longer works, and will instead return an
   error when the user attempts to.
+- XMPP users can send multiline messages on IRC servers which support
+  draft/multiline, as well as IRC users sending multiline messages will appear as
+  one message on XMPP.
 
 For admins
 ----------
