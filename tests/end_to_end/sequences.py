@@ -23,13 +23,13 @@ def connection_begin(irc_host, jid, expected_irc_presence=False, fixed_irc_serve
     expect_stanza(xpath % ('Connecting to %s:6667 (not encrypted)' % irc_host)),
     expect_stanza(xpath % 'Connected to IRC server.'))
 
-    if expected_irc_presence:
-        result += (expect_stanza("/presence[@from='" + irc_host + "@biboumi.localhost']"),)
-
     result += (
     expect_stanza("/message/body[text()='irc.localhost: *** Looking up your hostname...']"),
     expect_stanza("/message/body[text()='irc.localhost: *** Found your hostname']")
     )
+
+    if expected_irc_presence:
+        result += (expect_stanza("/presence[@from='" + irc_host + "@biboumi.localhost']"),)
 
     if login is not None:
         result += (expect_stanza("/message/body[text()='irc.localhost: You are now logged in as %s']" % (login,)),)

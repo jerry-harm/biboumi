@@ -29,7 +29,7 @@ scenario = (
             "/message/stable_id:stanza-id[@by='#foo%{irc_server_one}'][@id]"
         ],
         [
-            "/message[@id][@from='#foo%{irc_server_one}/{nick_one}'][@to='{jid_two}/{resource_one}'][@type='groupchat']/body[text()='\ncoucou']",
+            "/message[@id][@from='#foo%{irc_server_one}/{nick_one}'][@to='{jid_two}/{resource_one}'][@type='groupchat']/body[text()='coucou']",
             "/message/stable_id:stanza-id[@by='#foo%{irc_server_one}'][@id]"
         ]
     ),
