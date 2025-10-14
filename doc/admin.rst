@@ -246,6 +246,19 @@ configuration file is located: for example if biboumi reads its
 configuration from /etc/biboumi/biboumi.cfg, the policy_directory value
 will be /etc/biboumi.
 
+persist_user_denylist
+~~~~~~~~~~~~~~~~~~~~~
+
+A list of XMPP users or domains who are not allowed to change the `persist`
+ad-hoc option and who will not be impacted by the `persistent_by_default`
+config option. Specific JIDs in this list will take priority over allowed JIDs
+or domains.
+
+persist_user_allowlist
+~~~~~~~~~~~~~~~~~~~~~~
+
+A list of XMPP XMPP users or domains who are allowed to change the `persist`
+ad-hoc option.
 
 TLS configuration
 -----------------

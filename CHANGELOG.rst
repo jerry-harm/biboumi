@@ -19,6 +19,8 @@ For admins
 ----------
 - Command line option --test-config (or -t) has been added. When used,
   biboumi will just exit without any error if the configuration is correct
+- Options persist_user_denylist and persist_user_allowlist have been added to
+  granualy control who can set the persist option
 
 For packagers
 -------------
