@@ -399,12 +399,13 @@ The provided configuration form contains these fields:
   the database.
 - **Max history length**: The maximum number of lines in the history that
   the server is allowed to send when joining a channel.
-- **Persistent**: Overrides the value specified in each individual
-  channel. If this option is set to true, all channels are persistent,
-  whether or not their specific value is true or false. This option is true
-  by default for everyone if the `persistent_by_default` configuration
-  option is true, otherwise it’s false. See below for more details on what a
-  persistent channel is.
+- **Persistent**: If this option is set to true, the persistence setting
+  specified on each individual channel is ignored and all channels are persistent.
+  If this option is set to false, the persistence setting specified on each
+  individual channel is respected.
+  This option defaults to the value of :ref:`persistent_by_default`, which itself
+  defaults to false.
+  See below for more details on what a persistent channel is.
 
 On a server JID
 ~~~~~~~~~~~~~~~

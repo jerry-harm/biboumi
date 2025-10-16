@@ -147,17 +147,15 @@ any other IRC server.
 persistent_by_default
 ~~~~~~~~~~~~~~~~~~~~~
 
-If this option is set to `true`, all rooms will be persistent by default:
+If this option is set to "true", all rooms will be persistent by default:
 the value of the “persistent” option in the global configuration of each
 user will be “true”, but the value of each individual room will still
-default to false. This means that a user just needs to change the global
-“persistent” configuration option to false in order to override this.
+default to "false". This means that a user just needs to change their global
+“persistent” configuration option to "false" in order to override this
+and be able to set rooms to not persistent.
 
-If it is set to false (the default value), all rooms are not persistent by
+If this option is set to "false" (the default value), all rooms are not persistent by
 default.
-
-Each room can be configured individually by each user, to override this
-default value. See :ref:`Ad-hoc commands`.
 
 realname_customization
 ~~~~~~~~~~~~~~~~~~~~~~
