@@ -2,7 +2,7 @@ when:
   event: [ push ]
   branch: master
   path:
-    include: ["docker/packaging/**/*", ".woodpecker/containers-packaging.yaml"]
+    include: ["docker/packaging/**/Dockerfile", ".woodpecker/containers-packaging.yaml"]
 
 labels:
   platform: linux/amd64
