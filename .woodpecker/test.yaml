@@ -14,32 +14,6 @@ matrix:
     - "-DWITH_BOTAN=0"
 
 steps:
-  build-fedora:
-    image: codeberg.org/biboumi/ci-test-fedora:latest
-    environment:
-      COMPILER: "g++"
-      BUILD_TYPE: "Release"
-      SQLITE3: "-DWITH_SQLITE3=1"
-      CXX_FLAGS: "-Werror -Wno-psabi"
-      LIBIDN: "-DWITH_LIBIDN=1"
-      POSTGRESQL: "-WITH_POSTGRESQL=1"
-      UDNS: "-DWITH_UDNS=1"
-      SYSTEMD: "-DWITH_SYSTEMD=1"
-    commands:
-      - echo "building with parameters '-DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL'"
-      - mkdir build/
-      - cd build/
-      - cmake .. -DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL
-      - make everything -j$(nproc || echo 1)
-
-  test-fedora:
-    depends_on: [build-fedora]
-    image: codeberg.org/biboumi/ci-test-fedora:latest
-    commands:
-      - cd build/
-      - make check_junit || true; make check
-      - make e2e
-
   build-alpine:
     image: codeberg.org/biboumi/ci-test-alpine:latest
     environment:
