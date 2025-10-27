@@ -44,9 +44,7 @@ docker is very unsecure) is to follow these instructions:
   :caption: Start a docker container with everything installed
 
   docker run --name biboumi-e2e -v /home/louiz/biboumi/:/home/tester/biboumi \
-             --add-host="irc.localhost:127.0.0.1" \
-             --add-host="biboumi.localhost:127.0.0.1" \
-             --rm -it docker.louiz.org/louiz/biboumi/test-alpine \
+             --rm -it codeberg.org/biboumi/ci-test-alpine \
              /bin/bash
 
 This creates a container where every dependency is already installed. We
@@ -54,9 +52,9 @@ mount your working directory inside the container: be sure to modify the
 first path `/home/louiz/biboumi` with your own. The hosts that we add are
 needed for the test suite to properly work.
 
-You can use the test-fedora or test-debian images instead of test-alpine
-if you want, but it should not change anything (even if your host machine
-uses debian or fedora), alpine is just the lighter one.
+You can use the ci-test-fedora or ci-test-debian images instead of
+ci-test-alpine if you want, but it should not change anything (even if your
+host machine uses debian or fedora), alpine is just the lighter one.
 
 .. note::
 
