@@ -260,6 +260,12 @@ persist_user_allowlist
 A list of XMPP XMPP users or domains who are allowed to change the `persist`
 ad-hoc option.
 
+default_persistence_allowed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If a given XMPP user or domain is not in either denylist or allowlist this
+option decides if the user is allowed to persist or not.
+
 TLS configuration
 -----------------
 
