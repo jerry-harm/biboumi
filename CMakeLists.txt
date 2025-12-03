@@ -176,6 +176,10 @@ file(GLOB source_bridge
         src/bridge/*.[hc]pp)
 add_library(bridge OBJECT ${source_bridge})
 
+file(GLOB source_scheduler
+        src/scheduler/*.[hc]pp)
+add_library(scheduler OBJECT ${source_scheduler})
+
 file(GLOB source_config
         src/config/*.[hc]pp)
 add_library(config OBJECT ${source_config})
@@ -217,6 +221,7 @@ add_executable(${PROJECT_NAME} src/main.cpp
         $<TARGET_OBJECTS:network>
         $<TARGET_OBJECTS:xmpp>
         $<TARGET_OBJECTS:bridge>
+        $<TARGET_OBJECTS:scheduler>
         $<TARGET_OBJECTS:irc>
         $<TARGET_OBJECTS:identd>)
 
@@ -230,6 +235,7 @@ add_executable(test_suite ${source_tests}
         $<TARGET_OBJECTS:network>
         $<TARGET_OBJECTS:xmpp>
         $<TARGET_OBJECTS:bridge>
+        $<TARGET_OBJECTS:scheduler>
         $<TARGET_OBJECTS:irc>
         $<TARGET_OBJECTS:identd>)
 set_target_properties(test_suite PROPERTIES EXCLUDE_FROM_ALL TRUE)

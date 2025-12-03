@@ -153,6 +153,7 @@ class Database
   static void delete_roster_item(const std::string& local, const std::string& remote);
   static std::vector<Database::RosterItem> get_contact_list(const std::string& local);
   static std::vector<Database::RosterItem> get_full_roster();
+  static void delete_old_muclines(const long& seconds);
 
   static void close();
   static void open(const std::string& filename);

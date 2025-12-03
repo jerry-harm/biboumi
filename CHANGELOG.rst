@@ -22,6 +22,8 @@ For admins
 - Options default_persistence_allowed, persist_user_denylist, and
   persist_user_allowlist have been added to granualy control who can set the
   persist option
+- Option archive_expires_after has been added to delete older messages from the
+  database
 
 For packagers
 -------------

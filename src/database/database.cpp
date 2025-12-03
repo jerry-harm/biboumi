@@ -2,6 +2,7 @@
 #ifdef USE_DATABASE
 
 #include <database/select_query.hpp>
+#include <database/delete_query.hpp>
 #include <database/save.hpp>
 #include <database/database.hpp>
 #include <utils/get_first_non_empty.hpp>
@@ -315,6 +316,14 @@ std::vector<Database::RosterItem> Database::get_full_roster()
   auto query = select(Database::roster);
 
   return query.execute(*Database::db);
+}
+
+void Database::delete_old_muclines(const long& seconds)
+{
+  auto query = DeleteQuery(Database::muc_log_lines.get_name());
+  query << " WHERE " << Database::Date{} << "<" << seconds;
+
+  query.execute(*Database::db);
 }
 
 void Database::close()
