@@ -250,6 +250,7 @@ public:
 private:
   void cap_end();
   void process_batch(const std::string& reference_tag);
+  const std::string get_unique_identifier() const;
 public:
 #ifdef WITH_SASL
   void on_authenticate(const IrcMessage& message);
@@ -334,7 +335,8 @@ public:
    */
   HistoryLimit history_limit;
 
-  bool has_capability(const std::string& capability);
+  bool has_capability(const std::string& capability) const;
+  const std::optional<const std::string> get_capability_value(const std::string& capability) const;
 private:
   /**
    * The hostname of the server we are connected to.
@@ -395,6 +397,7 @@ private:
    */
   SaslState sasl_state{SaslState::unneeded};
 #endif
+  std::unordered_map<std::string, std::optional<std::string>> cap_ls_response;
   std::map<std::string, Capability> capabilities;
   std::unordered_set<std::string> enabled_capabilities;
   /**

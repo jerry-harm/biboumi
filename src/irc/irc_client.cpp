@@ -11,6 +11,7 @@
 #include <config/config.hpp>
 #include <utils/tolower.hpp>
 #include <utils/split.hpp>
+#include <irc/parse_caps.hpp>
 #include <utils/string.hpp>
 
 #include <sstream>
@@ -322,10 +323,16 @@ void IrcClient::on_connected()
     }
 #endif
 
-  {
-    for (const auto &pair : this->capabilities)
-      this->send_message({ "CAP", {"REQ", pair.first}});
-  }
+  this->send_message({ "CAP", {"LS", "302"}});
+
+  // If we never get a response from CAP LS start requesting things blindly
+  TimedEventsManager::instance().add_event(TimedEvent(
+      std::chrono::steady_clock::now() + 10s,
+      [this]() {
+        for (const auto &pair : this->capabilities)
+          this->send_message({"CAP", {"REQ", pair.first}});
+      },
+      "cap_fallback_" + this->get_unique_identifier()));
 
   this->send_nick_command(this->current_nick);
 #ifdef USE_DATABASE
@@ -1392,6 +1399,30 @@ long int IrcClient::get_throttle_limit() const
 void IrcClient::on_cap(const IrcMessage &message)
 {
   const auto& sub_command = message.arguments[1];
+  if (sub_command == "LS") {
+    /**
+     * CAP LS 302 can return either a multiline response or a one line response
+     * - CAP * LS * :multiline
+     * - CAP * LS :last line
+     */
+    const bool last_cap_ls = message.arguments[2] != "*";
+    const auto caps =
+        last_cap_ls ? message.arguments[2] : message.arguments[3];
+    auto caps_parsed = parse_caps(caps);
+    this->cap_ls_response.merge(caps_parsed);
+    if (last_cap_ls) {
+      // The CAP LS response has finished. Cancel the fallback
+      TimedEventsManager::instance().cancel("cap_fallback_" + this->get_unique_identifier());
+      std::erase_if(this->capabilities, [this](auto &pair) {
+        if (this->cap_ls_response.contains(pair.first)) {
+          this->send_message({"CAP", {"REQ", pair.first}});
+          return false;
+        } else
+          return true;
+      });
+    }
+    return;
+  }
   const auto& caps = utils::split(message.arguments[2], ' ', false);
   for (const auto& cap: caps)
     {
@@ -1477,10 +1508,16 @@ void IrcClient::cap_end()
   this->bridge.on_irc_client_connected(this->get_hostname());
 }
 
-bool IrcClient::has_capability(const std::string& capability)
+bool IrcClient::has_capability(const std::string& capability) const
 {
     auto it = this->enabled_capabilities.find(capability);
     return it != this->enabled_capabilities.end();
+}
+
+
+const std::optional<const std::string> IrcClient::get_capability_value(const std::string& capability) const
+{
+  return this->cap_ls_response.at(capability);
 }
 
 void IrcClient::on_batch(const IrcMessage& message)
@@ -1557,4 +1594,8 @@ void IrcClient::process_batch(const std::string& reference_tag)
           }
       }
     return;
+}
+
+const std::string IrcClient::get_unique_identifier() const {
+  return this->bridge.get_jid() + this->hostname;
 }
