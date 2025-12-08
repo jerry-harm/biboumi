@@ -24,9 +24,9 @@ copyright = '2018, Florent Le Coz'
 author = 'Florent Le Coz'
 
 # The short X.Y version
-version = '8.4'
+version = '10.0'
 # The full version, including alpha/beta/rc tags
-release = '8.4'
+release = '10.0'
 
 
 # -- General configuration ---------------------------------------------------
