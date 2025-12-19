@@ -1,12 +1,11 @@
 # This Dockerfile creates a docker image suitable to run biboumi’s build and
 # tests.  For example, it can be used on with gitlab-ci.
 
-FROM docker.io/fedora:latest
+FROM docker.io/fedora:44
 
 ARG ERGO_VERSION=2.16.0
 ENV LC_ALL=C.UTF-8
 
-# TODO: upgrade to botan3
 RUN dnf --refresh install -y \
 git \
 make \
@@ -17,7 +16,7 @@ udns-devel \
 expat-devel \
 libidn-devel \
 sqlite-devel \
-botan2-devel \
+botan3-devel \
 systemd-devel \
 libuuid-devel \
 libgcrypt-devel \
@@ -25,7 +24,7 @@ postgresql-devel \
 lcov \
 libasan \
 libubsan \
-catch \
+catch-devel \
 valgrind \
 python3-pip \
 python3-lxml \

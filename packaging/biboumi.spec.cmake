@@ -4,8 +4,8 @@ Release:  1%{?dist}
 Summary:  Lightweight XMPP to IRC gateway
 
 License:  zlib
-URL:      http://biboumi.louiz.org
-Source0:  http://git.louiz.org/biboumi/snapshot/biboumi-%{version}.tar.xz
+URL:      https://biboumi.codeberg.page/
+Source0:  https://codeberg.org/poezio/biboumi/archive/%{version}.tar.gz
 
 BuildRequires: libidn-devel
 BuildRequires: expat-devel
@@ -13,7 +13,8 @@ BuildRequires: libuuid-devel
 BuildRequires: systemd-devel
 BuildRequires: sqlite-devel
 BuildRequires: postgresql-devel
-BuildRequires: botan2-devel
+BuildRequires: botan3-devel
+BuildRequires: catch-devel
 BuildRequires: cmake
 BuildRequires: systemd
 BuildRequires: python3-sphinx
@@ -64,8 +65,8 @@ make check %{?_smp_mflags}
 
 
 %changelog
--* ${RPM_DATE} Le Coz Florent <louiz@louiz.org> - ${RPM_VERSION}-1
--- Build latest git revision
+* ${RPM_DATE} Le Coz Florent <louiz@louiz.org> - ${RPM_VERSION}-1
+  Build latest git revision
 
 * Tue Sep 22 2020 Le Coz Florent <louiz@louiz.org> - 9.0-1
   Update to version 9.0
