@@ -444,7 +444,8 @@ server.  The provided configuration form contains these fields:
   successful. It can for example be used to identify yourself using
   NickServ, with a command like this: `PRIVMSG NickServ :identify
   PASSWORD`.
-- **Ports**: The list of TCP ports to use when connecting to this IRC server.
+- **Unencrypted ports**: The list of TCP ports to use when connecting to
+  this IRC server.
   This list will be tried in sequence, until the connection succeeds for
   one of them. The connection made on these ports will not use TLS, the
   communication will be insecure. The default list contains 6697 and 6670.
