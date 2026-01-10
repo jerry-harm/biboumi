@@ -52,5 +52,5 @@ Biboumi is released under the zlib license.
 Please read the COPYING file for details.
 
 .. _INSTALL: doc/install.rst
-.. _the documentation: https://biboumi.codeberg.page/
+.. _the documentation: https://biboumi.codeberg.page/doc/
 .. _contributing: CONTRIBUTING.rst
