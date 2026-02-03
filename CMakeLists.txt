@@ -358,7 +358,7 @@ endif()
 
 install(TARGETS ${PROJECT_NAME} RUNTIME                     DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/man/biboumi.1   DESTINATION ${CMAKE_INSTALL_MANDIR}/man1         OPTIONAL COMPONENT documentation)
-install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/biboumi.service DESTINATION /usr/lib/systemd/system     COMPONENT init)
+install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/biboumi.service DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system     COMPONENT init)
 file(GLOB policy_files conf/*policy.txt)
 install(FILES   ${policy_files}                             DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/biboumi           COMPONENT configuration)
 
