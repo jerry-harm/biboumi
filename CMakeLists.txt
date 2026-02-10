@@ -296,7 +296,7 @@ endforeach()
 #
 ## Catch unit test framework
 #
-find_package(Catch2)
+find_package(Catch2 3)
 if(Catch2_FOUND)
   target_link_libraries(test_suite Catch2::Catch2WithMain)
   include(CTest)
