@@ -101,4 +101,7 @@ std::string PostgresqlEngine::id_column_type()
   return "SERIAL";
 }
 
+DatabaseType PostgresqlEngine::get_type() {
+  return DatabaseType::postgresql;
+};
 #endif

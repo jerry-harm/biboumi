@@ -2,9 +2,9 @@
 
 #include <biboumi.h>
 #include <string>
-#include <stdexcept>
 #include <memory>
 
+#include <database/database_type.hpp>
 #include <database/statement.hpp>
 #include <database/engine.hpp>
 
@@ -30,6 +30,8 @@ class PostgresqlEngine: public DatabaseEngine
   void extract_last_insert_rowid(Statement& statement) override;
   std::string get_returning_id_sql_string(const std::string& col_name) override;
   std::string id_column_type() override;
+  DatabaseType get_type() override final;
+
 private:
   PGconn* const conn;
 };

@@ -1,10 +1,12 @@
 #include "biboumi.h"
 #include <config/config.hpp>
+#include <logger/logger.hpp>
 #include <scheduler/scheduler.hpp>
 #include <utils/parse_duration.hpp>
 #include <utils/timed_events.hpp>
 
 #ifdef USE_DATABASE
+#include <database/database_type.hpp>
 #include <database/database.hpp>
 #endif
 
@@ -13,8 +15,10 @@ static const std::unordered_map<
     events = {
 #ifdef USE_DATABASE
         {"cleanup_old_messages",
-         {60s * 10 /* 10min */, &Scheduler::cleanup_old_messages}},
-#endif
+         {std::chrono::seconds(10min), &Scheduler::cleanup_old_messages}},
+        {"optimize_db",
+         {std::chrono::seconds(24h), &Scheduler::optimize_db}},
+#endif // USE_DATABASE
 };
 
 void Scheduler::start_scheduler() {
@@ -65,4 +69,39 @@ void Scheduler::cleanup_old_messages() {
               "archive_expires_after is ",
               archive_expires_after);
 }
-#endif
+
+void Scheduler::optimize_db() {
+  log_debug("[optimize_db] Starting. Type: ", (int)Database::db->get_type());
+  switch (Database::db->get_type()) {
+# ifdef SQLITE3_FOUND
+  case DatabaseType::sqlite3: {
+    log_debug("[optimize_db] Optimizing Sqlite database");
+    // Run PRAGMA optimize periodically, as recommended by sqlite
+    // https://sqlite.org/lang_analyze.html#automatically_running_analyze
+    auto [success, err_msg] = Database::db->raw_exec("PRAGMA optimize");
+    if (!success) {
+      log_error("[optimize_db] Failed optimizing Sqlite database: ", err_msg);
+    }
+    break;
+  }
+# endif // SQLITE3_FOUND
+# ifdef PQ_FOUND
+  case DatabaseType::postgresql: {
+    log_debug("[optimize_db] Optimizing PostgreSQL database");
+    // Run VACUUM and ANALYZE periodically
+    // https://www.postgresql.org/docs/current/sql-vacuum.html
+    // https://www.postgresql.org/docs/current/sql-analyze.html
+    auto [success, err_msg] = Database::db->raw_exec("VACUUM ANALYZE");
+    if (!success) {
+      log_error("[optimize_db] Failed optimizing PostgreSQL database: ",
+                err_msg);
+    }
+    break;
+  }
+# endif // PQ_FOUND
+  case DatabaseType::none:
+  default:
+    break;
+  }
+}
+#endif // USE_DATABASE

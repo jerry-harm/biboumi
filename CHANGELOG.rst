@@ -24,6 +24,9 @@ For admins
   persist option
 - Option archive_expires_after has been added to delete older messages from the
   database
+- SQLite enables WAL by default now. This can be changed with the
+  sqlite_journal_mode option.
+- Biboumi will regularely perform maintanance on the database.
 
 For packagers
 -------------

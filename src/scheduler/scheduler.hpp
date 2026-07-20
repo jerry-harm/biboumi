@@ -7,4 +7,5 @@ public:
 
   // Jobs
   static void cleanup_old_messages();
+  static void optimize_db();
 };
