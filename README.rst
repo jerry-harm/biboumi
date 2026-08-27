@@ -5,7 +5,7 @@ Biboumi is an XMPP gateway that connects to IRC servers and translates
 between the two protocols. It can be used to access IRC channels using any
 XMPP client as if these channels were XMPP MUCs.
 
-It is written in modern C++14 and makes great efforts to have as little
+It is written in modern C++20 and makes great efforts to have as little
 dependencies and to be as simple as possible.
 
 The goal is to provide a way to access most of IRC features using any XMPP
@@ -38,7 +38,7 @@ Florent Le Coz (louiz’) <louiz@louiz.org>
 Contact/Support
 ---------------
 * XMPP ChatRoom: biboumi@muc.poez.io
-* Report a bug:  https://lab.louiz.org/louiz/biboumi/issues/new
+* Report a bug: https://codeberg.org/poezio/biboumi/issues
 
 Also, see the `contributing`_ page.
 
@@ -52,5 +52,5 @@ Biboumi is released under the zlib license.
 Please read the COPYING file for details.
 
 .. _INSTALL: doc/install.rst
-.. _the documentation: https://doc.biboumi.louiz.org
+.. _the documentation: https://biboumi.codeberg.page/doc/
 .. _contributing: CONTRIBUTING.rst

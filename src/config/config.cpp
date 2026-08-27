@@ -2,6 +2,7 @@
 #include <utils/tolower.hpp>
 #include <utils/split.hpp>
 
+#include <fstream>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>

@@ -86,7 +86,9 @@ scenario = (
     expect_stanza("/iq[@type='result']/commands:command[@node='configure'][@status='completed']/commands:note[@type='info'][text()='Configuration successfully applied.']"),
 
     send_stanza("<presence from='{jid_one}/{resource_one}' to='#foo%{irc_server_one}/ignored' ><x xmlns='http://jabber.org/protocol/muc'/></presence>"),
-    # Here, the 6 connecting… connected messages from the connection attempt
+    # Here, the 8 connecting… connected messages from the connection attempt
+    expect_stanza("/message"),
+    expect_stanza("/message"),
     expect_stanza("/message"),
     expect_stanza("/message"),
     expect_stanza("/message"),

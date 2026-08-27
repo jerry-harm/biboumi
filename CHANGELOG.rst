@@ -9,11 +9,30 @@ For users
   can still use the in-room JID (#chan%irc@biboumi/NickName) to send a
   private message but the response you will receive will come from
   nickname%irc@biboumi.
+- Message Correction (XEP-0308) no longer works, and will instead return an
+  error when the user attempts to.
+- XMPP users can send multiline messages on IRC servers which support
+  draft/multiline, as well as IRC users sending multiline messages will appear as
+  one message on XMPP.
 
 For admins
 ----------
 - Command line option --test-config (or -t) has been added. When used,
   biboumi will just exit without any error if the configuration is correct
+- Options default_persistence_allowed, persist_user_denylist, and
+  persist_user_allowlist have been added to granualy control who can set the
+  persist option
+- Option archive_expires_after has been added to delete older messages from the
+  database
+- SQLite enables WAL by default now. This can be changed with the
+  sqlite_journal_mode option.
+- Biboumi will regularely perform maintanance on the database.
+
+For packagers
+-------------
+- The minimum required version of botan has been upgraded to version 3
+- clang 3.4 and gcc 5.0 are no longer supported. The new minimum required
+  versions are clang >= 14 and gcc >= 11.2
 
 Version 9.0 - 2020-09-22
 ========================
@@ -93,7 +112,7 @@ Version 8.0 - 2018-05-02
   %irc.freenode.net@biboumi) has been entirely removed.
 - Add an “Address” field in the servers’ configure form. This lets
   the user customize the address to use when connecting to a server.
-  See https://lab.louiz.org/louiz/biboumi/issues/3273 for more details.
+  See https://codeberg.org/poezio/biboumi/issues/3273 for more details.
 - Messages id are properly reflected to the sender
 - We now properly deal with a PostgreSQL server restart: whenever the
   connection is lost with the server, we try to reconnect and re-execute the

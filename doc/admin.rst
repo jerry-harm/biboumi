@@ -147,17 +147,15 @@ any other IRC server.
 persistent_by_default
 ~~~~~~~~~~~~~~~~~~~~~
 
-If this option is set to `true`, all rooms will be persistent by default:
+If this option is set to "true", all rooms will be persistent by default:
 the value of the “persistent” option in the global configuration of each
 user will be “true”, but the value of each individual room will still
-default to false. This means that a user just needs to change the global
-“persistent” configuration option to false in order to override this.
+default to "false". This means that a user just needs to change their global
+“persistent” configuration option to "false" in order to override this
+and be able to set rooms to not persistent.
 
-If it is set to false (the default value), all rooms are not persistent by
+If this option is set to "false" (the default value), all rooms are not persistent by
 default.
-
-Each room can be configured individually by each user, to override this
-default value. See :ref:`Ad-hoc commands`.
 
 realname_customization
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -248,6 +246,57 @@ configuration file is located: for example if biboumi reads its
 configuration from /etc/biboumi/biboumi.cfg, the policy_directory value
 will be /etc/biboumi.
 
+persist_user_denylist
+~~~~~~~~~~~~~~~~~~~~~
+
+A list of XMPP users or domains who are not allowed to change the `persist`
+ad-hoc option and who will not be impacted by the `persistent_by_default`
+config option. Specific JIDs in this list will take priority over allowed JIDs
+or domains.
+
+persist_user_allowlist
+~~~~~~~~~~~~~~~~~~~~~~
+
+A list of XMPP XMPP users or domains who are allowed to change the `persist`
+ad-hoc option.
+
+default_persistence_allowed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If a given XMPP user or domain is not in either denylist or allowlist this
+option decides if the user is allowed to persist or not.
+
+archive_expires_after
+~~~~~~~~~~~~~~~~~~~~~
+
+Messages in the archive can expire after some time, by default never. This
+can be changed by this setting
+
+.. code-block:: ini
+
+  # one day
+  archive_expires_after=1d
+  # one week
+  archive_expires_after=1w
+  # two months
+  archive_expires_after=2m
+  # one year
+  archive_expires_after=1y
+  # 1h
+  archive_expires_after=1h
+  # keep messages forever, the default
+  archive_expires_after=0
+
+sqlite_journal_mode
+~~~~~~~~~~~~~~~~~~~
+
+Set the `journal_mode https://sqlite.org/pragma.html#pragma_journal_mode`_ to
+be used when connecting to an SQLite database. This option can be one of
+`DELETE`, `TRUNCATE`, `PERSIST`, `MEMORY`, `WAL`, `OFF`, or `none` to not set
+the journal_mode at all.
+
+By default this option is set to `WAL` to use `Write-Ahead Logging
+https://sqlite.org/wal.html`_.
 
 TLS configuration
 -----------------
@@ -271,8 +320,9 @@ To see the list of possible options to configure, refer to `Botan’s TLS
 documentation <https://botan.randombit.net/manual/tls.html#tls-policies>`_.
 In addition to these Botan options, biboumi implements a few custom options
 listed hereafter:
+
 - verify_certificate: if this value is set to false, biboumi will not check
-the certificate validity at all. The default value is true.
+  the certificate validity at all. The default value is true.
 
 By default, biboumi provides a few policy files, to work around some
 issues found with a few well-known IRC servers.

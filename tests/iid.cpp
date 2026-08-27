@@ -1,4 +1,4 @@
-#include "catch.hpp"
+#include "catch2/catch_test_macros.hpp"
 
 #include <irc/iid.hpp>
 #include <irc/irc_user.hpp>
@@ -7,6 +7,7 @@
 
 TEST_CASE("Irc user parsing")
 {
+  Config::set("fixed_irc_server", "", false);
   const std::map<char, char> prefixes{{'!', 'a'}, {'@', 'o'}};
   IrcUser user1("!nick!~some@host.bla", prefixes);
   CHECK(user1.nick == "nick");
@@ -23,6 +24,7 @@ TEST_CASE("Irc user parsing")
 
 TEST_CASE("multi-prefix")
 {
+  Config::set("fixed_irc_server", "", false);
   const std::map<char, char> prefixes{{'!', 'a'}, {'@', 'o'}, {'~', 'f'}};
   IrcUser user("!@~nick", prefixes);
   CHECK(user.nick == "nick");
@@ -47,7 +49,8 @@ namespace Catch
 
 TEST_CASE("Iid creation")
 {
-    const std::set<char> chantypes {'#', '&'};
+    Config::set("fixed_irc_server", "", false);
+    const std::set<char> chantypes {'&', '#', '+', '!'};
     Iid iid1("foo%irc.example.org", chantypes);
     CHECK(std::to_string(iid1) == "foo%irc.example.org");
     CHECK(iid1.get_local() == "foo");
@@ -95,7 +98,7 @@ TEST_CASE("Iid creation in fixed_server mode")
 {
     Config::set("fixed_irc_server", "fixed.example.com", false);
 
-    const std::set<char> chantypes {'#', '&'};
+    const std::set<char> chantypes {'&', '#', '+', '!'};
     Iid iid1("foo%irc.example.org", chantypes);
     CHECK(std::to_string(iid1) == "foo%irc.example.org");
     CHECK(iid1.get_local() == "foo%irc.example.org");

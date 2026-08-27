@@ -6,9 +6,9 @@
 Biboumi – XMPP gateway to IRC
 =============================
 
-Homepage: https://biboumi.louiz.org
+Homepage: https://biboumi.codeberg.page
 
-Forge: https://lab.louiz.org/louiz/biboumi
+Forge: https://codeberg.org/poezio/biboumi
 
 Biboumi is an XMPP gateway that connects to IRC servers and translates
 between the two protocols. It can be used to access IRC channels using any

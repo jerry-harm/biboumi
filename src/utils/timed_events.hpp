@@ -22,7 +22,7 @@ class TimedEvent
   friend class TimedEventsManager;
 public:
   /**
-   * An event the occurs only once, at the given time_point
+   * An event that occurs only once, at the given time_point
    */
   explicit TimedEvent(std::chrono::steady_clock::time_point&& time_point,
                       std::function<void()> callback, std::string name="");

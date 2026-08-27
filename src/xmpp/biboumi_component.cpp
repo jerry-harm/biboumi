@@ -295,6 +295,15 @@ void BiboumiComponent::handle_message(const Stanza& stanza)
                               error_type, error_name, error_text);
     });
   const XmlNode* body = stanza.get_child("body", COMPONENT_NS);
+  const XmlNode* replace = stanza.get_child("replace", MESSAGE_CORRECT_NS);
+
+  if (replace)
+  {
+    error_type = "cancel";
+    error_name = "feature-not-implemented";
+    error_text = "This room is mapped from IRC, which does not support message correction.";
+    return;
+  }
 
   try {                         // catch IRCNotConnected exceptions
   if (type == "groupchat" && iid.type == Iid::Type::Channel)
@@ -482,7 +491,7 @@ void BiboumiComponent::handle_iq(const Stanza& stanza)
 
           // Depending on the 'to' jid in the request, we use one adhoc
           // command handler or an other
-          Iid iid(to.local, {'#', '&'});
+          Iid iid(to.local, {'&', '#', '+', '!'});
           AdhocCommandsHandler* adhoc_handler;
           if (to.local.empty())
             adhoc_handler = &this->adhoc_commands_handler;
@@ -532,7 +541,7 @@ void BiboumiComponent::handle_iq(const Stanza& stanza)
       const XmlNode* query;
       if ((query = stanza.get_child("query", DISCO_INFO_NS)))
         { // Disco info
-          Iid iid(to.local, {'#', '&'});
+          Iid iid(to.local, {'&', '#', '+', '!'});
           const std::string node = query->get_tag("node");
           if (to_str == this->served_hostname)
             {
@@ -736,7 +745,7 @@ bool BiboumiComponent::handle_mam_request(const Stanza& stanza)
 
     const XmlNode* query = stanza.get_child("query", MAM_NS);
 
-    Iid iid(to.local, {'#', '&'});
+    Iid iid(to.local, {'&', '#', '+', '!'});
     if (query && iid.type == Iid::Type::Channel && to.resource.empty())
       {
         const std::string query_id = query->get_tag("queryid");
@@ -865,7 +874,7 @@ void BiboumiComponent::send_archived_message(const Database::MucLogLine& log_lin
 
 bool BiboumiComponent::handle_room_configuration_form_request(const std::string& from, const Jid& to, const std::string& id)
 {
-  Iid iid(to.local, {'#', '&'});
+  Iid iid(to.local, {'&', '#', '+', '!'});
 
   if (iid.type != Iid::Type::Channel || !to.resource.empty())
     return false;
@@ -887,7 +896,7 @@ bool BiboumiComponent::handle_room_configuration_form_request(const std::string&
 
 bool BiboumiComponent::handle_room_configuration_form(const XmlNode& query, const std::string &from, const Jid &to, const std::string &id)
 {
-  Iid iid(to.local, {'#', '&'});
+  Iid iid(to.local, {'&', '#', '+', '!'});
 
   if (iid.type != Iid::Type::Channel || !to.resource.empty())
     return false;
@@ -978,10 +987,10 @@ void BiboumiComponent::send_irc_server_disco_info(const std::string& id, const s
     XmlSubNode query(iq, "query");
     query["xmlns"] = DISCO_INFO_NS;
     XmlSubNode identity(query, "identity");
-    identity["category"] = "conference";
-    identity["type"] = "text";
+    identity["category"] = "gateway";
+    identity["type"] = "irc";
     identity["name"] = "IRC server " + from.local + " over Biboumi";
-    for (const char *ns: {DISCO_INFO_NS, MUC_NS, ADHOC_NS, PING_NS, MAM_NS, VERSION_NS, STABLE_MUC_ID_NS})
+    for (const char *ns: {DISCO_INFO_NS, ADHOC_NS, PING_NS, VERSION_NS})
       {
         XmlSubNode feature(query, "feature");
         feature["var"] = ns;

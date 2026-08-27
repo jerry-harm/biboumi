@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5)
 
 project(biboumi)
 
@@ -7,12 +7,12 @@ set(${PROJECT_NAME}_VERSION_MINOR 0)
 set(${PROJECT_NAME}_VERSION_SUFFIX "~dev")
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 5.0)
-        message(FATAL_ERROR "GCC version must be at least 5.0.")
+    if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 11.2)
+        message(FATAL_ERROR "GCC version must be at least 11.2.")
     endif()
 elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 3.4)
-        message(FATAL_ERROR "Clang version must be at least 3.4.")
+    if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
+        message(FATAL_ERROR "Clang version must be at least 14.")
     endif()
 endif()
 
@@ -24,13 +24,13 @@ endif()
 #
 ## Find optional instrumentation libraries that will be used in debug only
 #
-find_library(LIBASAN NAMES asan libasan.so.4 libasan.so.3 libasan.so.2 libasan.so.1)
+find_library(LIBASAN NAMES asan libasan.so.8 libasan.so.4 libasan.so.3 libasan.so.2 libasan.so.1)
 find_library(LIBUBSAN NAMES ubsan libubsan.so.0)
 
 #
 ## Set various debug flags (instrumentation libs, coverage, …)
 #
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++1y -pedantic -Wall -Wextra -Wconversion -fvisibility=hidden -fvisibility-inlines-hidden")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++20 -pedantic -Wall -Wextra -Wconversion -fvisibility=hidden -fvisibility-inlines-hidden")
 if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
   set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fprofile-arcs -ftest-coverage --coverage")
 endif()
@@ -176,6 +176,10 @@ file(GLOB source_bridge
         src/bridge/*.[hc]pp)
 add_library(bridge OBJECT ${source_bridge})
 
+file(GLOB source_scheduler
+        src/scheduler/*.[hc]pp)
+add_library(scheduler OBJECT ${source_scheduler})
+
 file(GLOB source_config
         src/config/*.[hc]pp)
 add_library(config OBJECT ${source_config})
@@ -217,6 +221,7 @@ add_executable(${PROJECT_NAME} src/main.cpp
         $<TARGET_OBJECTS:network>
         $<TARGET_OBJECTS:xmpp>
         $<TARGET_OBJECTS:bridge>
+        $<TARGET_OBJECTS:scheduler>
         $<TARGET_OBJECTS:irc>
         $<TARGET_OBJECTS:identd>)
 
@@ -230,6 +235,7 @@ add_executable(test_suite ${source_tests}
         $<TARGET_OBJECTS:network>
         $<TARGET_OBJECTS:xmpp>
         $<TARGET_OBJECTS:bridge>
+        $<TARGET_OBJECTS:scheduler>
         $<TARGET_OBJECTS:irc>
         $<TARGET_OBJECTS:identd>)
 set_target_properties(test_suite PROPERTIES EXCLUDE_FROM_ALL TRUE)
@@ -288,24 +294,14 @@ foreach(file ${source_all})
 endforeach()
 
 #
-## Add a rule to download the catch unit test framework
+## Catch unit test framework
 #
-include(ExternalProject)
-ExternalProject_Add(catch
-  GIT_REPOSITORY "https://lab.louiz.org/louiz/Catch.git"
-  PREFIX "external"
-  UPDATE_COMMAND ""
-  CONFIGURE_COMMAND ""
-  BUILD_COMMAND ""
-  INSTALL_COMMAND ""
-  )
-set_target_properties(catch PROPERTIES EXCLUDE_FROM_ALL TRUE)
-ExternalProject_Get_Property(catch SOURCE_DIR)
-if(NOT EXISTS ${CMAKE_SOURCE_DIR}/tests/catch.hpp)
-  target_include_directories(test_suite
-    PUBLIC "${SOURCE_DIR}/single_include/"
-    )
-  add_dependencies(test_suite catch)
+find_package(Catch2 3)
+if(Catch2_FOUND)
+  target_link_libraries(test_suite Catch2::Catch2WithMain)
+  include(CTest)
+  include(Catch)
+  catch_discover_tests(test_suite)
 endif()
 
 #
@@ -348,11 +344,23 @@ add_custom_target(everything DEPENDS test_suite biboumi)
 #
 ## Install target
 #
-install(TARGETS ${PROJECT_NAME} RUNTIME                     DESTINATION bin)
-install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/man/biboumi.1   DESTINATION share/man/man1         OPTIONAL COMPONENT documentation)
-install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/biboumi.service DESTINATION lib/systemd/system     COMPONENT init)
+include(GNUInstallDirs)
+
+# From cmake version 4.1 CMAKE_INSTALL_SYSCONFDIR has special behaviour when
+# CMAKE_INSTALL_PREFIX is /, /usr, or /opt/..., so to not update cmake version
+# just yet reimplement this here
+# https://cmake.org/cmake/help/latest/module/GNUInstallDirs.html#special-cases
+if (CMAKE_INSTALL_SYSCONFDIR STREQUAL "etc" AND (CMAKE_INSTALL_PREFIX STREQUAL "/" OR CMAKE_INSTALL_PREFIX STREQUAL "/usr"))
+	set(CMAKE_INSTALL_SYSCONFDIR "/etc")
+elseif (CMAKE_INSTALL_SYSCONFDIR STREQUAL "etc" AND (CMAKE_INSTALL_PREFIX MATCHES "^/opt/"))
+	set(CMAKE_INSTALL_SYSCONFDIR "/etc${CMAKE_INSTALL_PREFIX}")
+endif()
+
+install(TARGETS ${PROJECT_NAME} RUNTIME                     DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/man/biboumi.1   DESTINATION ${CMAKE_INSTALL_MANDIR}/man1         OPTIONAL COMPONENT documentation)
+install(FILES   ${CMAKE_CURRENT_BINARY_DIR}/biboumi.service DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system     COMPONENT init)
 file(GLOB policy_files conf/*policy.txt)
-install(FILES   ${policy_files}                             DESTINATION /etc/biboumi           COMPONENT configuration)
+install(FILES   ${policy_files}                             DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/biboumi           COMPONENT configuration)
 
 #
 ## Dist target
@@ -360,9 +368,7 @@ install(FILES   ${policy_files}                             DESTINATION /etc/bib
 #
 add_custom_command(OUTPUT ${ARCHIVE_NAME}.tar.xz
   COMMAND git archive --prefix=${ARCHIVE_NAME}/ --format=tar HEAD^{tree}
-          > ${CMAKE_CURRENT_BINARY_DIR}/${ARCHIVE_NAME}.tar
-  # Append this specific file that is not part of the git repo
-  COMMAND tar -rf ${CMAKE_CURRENT_BINARY_DIR}/${ARCHIVE_NAME}.tar -P ${SOURCE_DIR}/single_include/catch.hpp --xform 's|/.*/|${ARCHIVE_NAME}/tests/|g'
+        --output=${CMAKE_CURRENT_BINARY_DIR}/${ARCHIVE_NAME}.tar
   # Remove a potential existing archive
   COMMAND rm -f ${CMAKE_CURRENT_BINARY_DIR}/${ARCHIVE_NAME}.tar.xz
   # Compress the archive
@@ -370,12 +376,21 @@ add_custom_command(OUTPUT ${ARCHIVE_NAME}.tar.xz
   COMMAND ${CMAKE_COMMAND} -E cmake_echo_color --cyan "${ARCHIVE_NAME}.tar.xz created."
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   )
+
 add_custom_target(dist
-  DEPENDS ${ARCHIVE_NAME}.tar.xz
-  DEPENDS catch)
+  DEPENDS ${ARCHIVE_NAME}.tar.xz)
+
+# The forge only provides .tar.gz, so make this target to be used to simulate
+# downloading a tarball
+add_custom_command(OUTPUT ${RPM_VERSION}.tar.gz
+  COMMAND git archive --prefix=${ARCHIVE_NAME}/ --format=tar.gz HEAD^{tree}
+          --output=${CMAKE_CURRENT_BINARY_DIR}/${RPM_VERSION}.tar.gz
+  COMMAND ${CMAKE_COMMAND} -E cmake_echo_color --cyan "${RPM_VERSION}.tar.gz created."
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  )
 
 add_custom_target(rpm
-  DEPENDS dist
+  DEPENDS ${RPM_VERSION}.tar.gz
   COMMAND mkdir -p rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
   COMMAND rpmbuild --define "_topdir `pwd`/rpmbuild/" --define "_sourcedir `pwd`" -ba biboumi.spec
   )

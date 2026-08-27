@@ -1,0 +1,22 @@
+when:
+  event: [ push ]
+  branch: master
+
+labels:
+  platform: linux/amd64
+
+matrix:
+  PROD_IMAGE:
+    - alpine
+
+steps:
+  biboumi-prod-image:
+    image: woodpeckerci/plugin-docker-buildx
+    settings:
+      repo: codeberg.org/biboumi/biboumi
+      registry: codeberg.org
+      dockerfile: docker/biboumi/${PROD_IMAGE}/Dockerfile
+      tag: ${PROD_IMAGE}
+      username: bibou
+      password:
+        from_secret: codeberg_token

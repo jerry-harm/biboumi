@@ -1,0 +1,63 @@
+when:
+  event: [push, tag, pull_request]
+  path: ['CMakeLists.txt', 'src/**/*', 'tests/**/*', '.woodpecker/test.yaml']
+
+labels:
+  platform: linux/amd64
+
+matrix:
+  POSTGRESQL:
+    - "-WITH_POSTGRESQL=1"
+    - "-WITH_POSTGRESQL=0"
+  BOTAN:
+    - "-DWITH_BOTAN=1"
+    - "-DWITH_BOTAN=0"
+
+steps:
+  build-alpine:
+    image: codeberg.org/biboumi/ci-test-alpine:latest
+    environment:
+      COMPILER: "g++"
+      BUILD_TYPE: "Release"
+      SQLITE3: "-DWITH_SQLITE3=1"
+      CXX_FLAGS: "-Werror -Wno-psabi"
+      LIBIDN: "-DWITH_LIBIDN=1"
+      SYSTEMD: "-DWITH_SYSTEMD=0"
+    commands:
+      - echo "building with parameters '-DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL'"
+      - mkdir build-alpine/
+      - cd build-alpine/
+      - cmake .. -DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL
+      - make everything -j$(nproc || echo 1)
+
+  test-alpine:
+    depends_on: [build-alpine]
+    image: codeberg.org/biboumi/ci-test-alpine:latest
+    commands:
+      - cd build-alpine/
+      - make check_junit || true; make check
+      - make e2e
+
+  build-debian:
+    image: codeberg.org/biboumi/ci-test-debian:latest
+    environment:
+      COMPILER: "g++"
+      BUILD_TYPE: "Release"
+      SQLITE3: "-DWITH_SQLITE3=1"
+      CXX_FLAGS: "-Werror -Wno-psabi"
+      LIBIDN: "-DWITH_LIBIDN=1"
+      SYSTEMD: "-DWITH_SYSTEMD=1"
+    commands:
+      - echo "building with parameters '-DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL'"
+      - mkdir build-debian/
+      - cd build-debian/
+      - cmake .. -DCMAKE_CXX_FLAGS="$CXX_FLAGS" -DCMAKE_CXX_COMPILER=$COMPILER -DCMAKE_BUILD_TYPE=$BUILD_TYPE $BOTAN $UDNS $SYSTEMD $LIBIDN $SQLITE3 $POSTGRESQL
+      - make everything -j$(nproc || echo 1)
+
+  test-debian:
+    depends_on: [build-debian]
+    image: codeberg.org/biboumi/ci-test-debian:latest
+    commands:
+      - cd build-debian/
+      - make check_junit || true; make check
+      - make e2e

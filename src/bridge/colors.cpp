@@ -24,7 +24,7 @@ static const char* irc_colors_to_css[IRC_NUM_COLORS] = {
   "cyan",
   "lightcyan",
   "lightblue",
-  "lightmagenta",
+  "hotpink",
   "gray",
   "white",
 };

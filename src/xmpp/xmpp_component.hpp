@@ -39,6 +39,7 @@
 #define STABLE_ID_NS     "urn:xmpp:sid:0"
 #define STABLE_MUC_ID_NS "http://jabber.org/protocol/muc#stable_id"
 #define SELF_PING_FLAG   MUC_NS"#self-ping-optimization"
+#define MESSAGE_CORRECT_NS   "urn:xmpp:message-correct:0"
 
 /**
  * An XMPP component, communicating with an XMPP server using the protocole

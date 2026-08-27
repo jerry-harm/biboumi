@@ -7,11 +7,11 @@
  * Everything else (all portable stuf) should go outside of this class.
  */
 
+#include <database/database_type.hpp>
 #include <database/statement.hpp>
 
 #include <memory>
 #include <string>
-#include <vector>
 #include <tuple>
 #include <set>
 
@@ -36,6 +36,7 @@ class DatabaseEngine
     return {};
   }
   virtual std::string id_column_type() = 0;
+  virtual DatabaseType get_type() { return DatabaseType::none; };
 
   int64_t last_inserted_rowid{-1};
 };

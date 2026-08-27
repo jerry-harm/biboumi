@@ -1,9 +1,10 @@
 # This Dockerfile creates a docker image suitable to run biboumi’s build and
 # tests.  For example, it can be used on with gitlab-ci.
 
-FROM docker.io/fedora:32
+FROM docker.io/fedora:44
 
-ENV LC_ALL C.UTF-8
+ARG ERGO_VERSION=2.16.0
+ENV LC_ALL=C.UTF-8
 
 RUN dnf --refresh install -y \
 git \
@@ -15,7 +16,7 @@ udns-devel \
 expat-devel \
 libidn-devel \
 sqlite-devel \
-botan2-devel \
+botan3-devel \
 systemd-devel \
 libuuid-devel \
 libgcrypt-devel \
@@ -23,6 +24,7 @@ postgresql-devel \
 lcov \
 libasan \
 libubsan \
+catch-devel \
 valgrind \
 python3-pip \
 python3-lxml \
@@ -35,7 +37,7 @@ rpmdevtools \
 && dnf clean all
 
 # Install slixmpp, for e2e tests
-RUN git clone https://lab.louiz.org/poezio/slixmpp && pip3 install pyasn1 && cd slixmpp && python3 setup.py build && python3 setup.py install
+RUN pip3 install --break-system-packages slixmpp
 
-# Install oragono, for e2e tests
-RUN wget "https://github.com/oragono/oragono/releases/download/v2.0.0/oragono-2.0.0-linux-x64.tar.gz" && tar xvf oragono-2.0.0-linux-x64.tar.gz && cp oragono-2.0.0-linux-x64/oragono /usr/local/bin
+# Install ergo, for e2e tests
+RUN wget "https://github.com/ergochat/ergo/releases/download/v${ERGO_VERSION}/ergo-${ERGO_VERSION}-linux-x86_64.tar.gz" && tar xvf ergo-${ERGO_VERSION}-linux-x86_64.tar.gz && cp -r ergo-${ERGO_VERSION}-linux-x86_64 /usr/local/lib/ergo && ln -s /usr/local/lib/ergo/ergo /usr/local/bin/ergo

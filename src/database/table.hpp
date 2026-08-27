@@ -5,7 +5,6 @@
 #include <database/delete_query.hpp>
 #include <database/row.hpp>
 
-#include <algorithm>
 #include <string>
 #include <set>
 

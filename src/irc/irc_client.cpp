@@ -11,6 +11,7 @@
 #include <config/config.hpp>
 #include <utils/tolower.hpp>
 #include <utils/split.hpp>
+#include <irc/parse_caps.hpp>
 #include <utils/string.hpp>
 
 #include <sstream>
@@ -83,6 +84,7 @@ static const std::unordered_map<std::string,
   {"KICK", {&IrcClient::on_kick, {3, 0}}},
   {"INVITE", {&IrcClient::on_invite, {2, 0}}},
   {"CAP", {&IrcClient::on_cap, {3, 0}}},
+  {"BATCH", {&IrcClient::on_batch, {1, 0}}},
 #ifdef WITH_SASL
   {"AUTHENTICATE", {&IrcClient::on_authenticate, {1, 0}}},
   {"900", {&IrcClient::on_sasl_login, {3, 0}}},
@@ -155,7 +157,7 @@ IrcClient::IrcClient(std::shared_ptr<Poller>& poller, std::string hostname,
   bridge(bridge),
   welcomed(false),
   chanmodes({"", "", "", ""}),
-  chantypes({'#', '&'}),
+  chantypes({'&', '#', '+', '!'}),
   tokens_bucket(this->get_throttle_limit(), 1s, [this]() {
     if (message_queue.empty())
       return true;
@@ -215,7 +217,7 @@ void IrcClient::start()
   auto options = Database::get_irc_server_options(this->bridge.get_bare_jid(),
                                                   this->get_hostname());
 # ifdef BOTAN_FOUND
-  this->credential_manager.set_trusted_fingerprint(options.col<Database::TrustedFingerprint>());
+  this->credential_manager->set_trusted_fingerprint(options.col<Database::TrustedFingerprint>());
 # endif
   if (Config::get("fixed_irc_server", "").empty() &&
       !options.col<Database::Address>().empty())
@@ -289,7 +291,10 @@ void IrcClient::on_connected()
 
   this->send_gateway_message("Connected to IRC server"s + (this->use_tls ? " (encrypted)": "") + ".");
 
+  this->capabilities["batch"] = {[]{}, []{}};
+  this->capabilities["message-tags"] = {[]{}, []{}};
   this->capabilities["multi-prefix"] = {[]{}, []{}};
+  this->capabilities["draft/multiline"] = {[]{}, []{}};
 
 #ifdef USE_DATABASE
   auto options = Database::get_irc_server_options(this->bridge.get_bare_jid(),
@@ -320,10 +325,16 @@ void IrcClient::on_connected()
     }
 #endif
 
-  {
-    for (const auto &pair : this->capabilities)
-      this->send_message({ "CAP", {"REQ", pair.first}});
-  }
+  this->send_message({ "CAP", {"LS", "302"}});
+
+  // If we never get a response from CAP LS start requesting things blindly
+  TimedEventsManager::instance().add_event(TimedEvent(
+      std::chrono::steady_clock::now() + 10s,
+      [this]() {
+        for (const auto &pair : this->capabilities)
+          this->send_message({"CAP", {"REQ", pair.first}});
+      },
+      "cap_fallback_" + this->get_unique_identifier()));
 
   this->send_nick_command(this->current_nick);
 #ifdef USE_DATABASE
@@ -418,12 +429,34 @@ void IrcClient::parse_in_buffer(const size_t)
                         "”: ", args_size);
           else
             {
-              const auto& cb = it->second.first;
-              try {
-                (this->*(cb))(message);
-              } catch (const std::exception& e) {
-                log_error("Unhandled exception: ", e.what());
-              }
+              bool added_to_batch = false;
+              if (this->has_capability("batch"))
+                {
+                  auto it_tags = message.tags.find("batch");
+                  if (it_tags != message.tags.end())
+                      if (it_tags->second.has_value())
+                        {
+                          auto it_batches = this->batches.find(it_tags->second.value());
+                          if (it_batches != this->batches.end())
+                            {
+                              auto message_tags = message.tags;
+                              auto message_prefix = message.prefix;
+                              auto message_command = message.command;
+                              auto message_arguments = message.arguments;
+                              it_batches->second.second.emplace_back(std::move(message_tags), std::move(message_prefix), std::move(message_command), std::move(message_arguments));
+                              added_to_batch = true;
+                            }
+                        }
+                }
+              if (!added_to_batch)
+                {
+                  const auto& cb = it->second.first;
+                  try {
+                    (this->*(cb))(message);
+                  } catch (const std::exception& e) {
+                    log_error("Unhandled exception: ", e.what());
+                  }
+                }
             }
         }
       else
@@ -443,6 +476,16 @@ void IrcClient::actual_send(std::pair<IrcMessage, MessageCallback>&& message_pai
   const MessageCallback& callback = message_pair.second;
    log_debug("IRC SENDING: (", this->get_hostname(), ") ", message);
     std::string res;
+    if (!message.tags.empty())
+      {
+        res += "@";
+        for (auto& tag: message.tags)
+            if (tag.second.has_value())
+                res += tag.first + "=" + tag.second.value() + ";";
+            else
+                res += tag.first + ";";
+        res.back() = ' ';
+      }
     if (!message.prefix.empty())
       res += ":" + message.prefix + " ";
     res += message.command;
@@ -495,7 +538,7 @@ void IrcClient::send_pass_command(const std::string& password)
 
 void IrcClient::send_webirc_command(const std::string& password, const std::string& user_ip)
 {
-  this->send_message(IrcMessage("WEBIRC", {password, "biboumi", this->user_hostname, user_ip}));
+  this->send_message(IrcMessage("WEBIRC", {password, "biboumi", this->user_hostname, user_ip, "secure"}));
 }
 
 void IrcClient::send_kick_command(const std::string& chan_name, const std::string& target, const std::string& reason)
@@ -606,6 +649,22 @@ void IrcClient::on_pong(const IrcMessage&)
 void IrcClient::send_ping_command()
 {
   this->send_message(IrcMessage("PING", {"biboumi"}));
+}
+
+void IrcClient::send_batch(const std::string& reference_tag, const std::string& type, const std::vector<std::string>& parameters, std::vector<IrcMessage>& messages, MessageCallback callback)
+{
+  std::vector<std::string> args;
+  args.push_back("+" + reference_tag);
+  args.push_back(type);
+  for (const std::string& parameter: parameters)
+    args.push_back(parameter);
+  this->send_message(IrcMessage("BATCH", std::move(args)));
+  for (IrcMessage& message: messages)
+    {
+      message.tags["batch"] = reference_tag;
+      this->send_message(std::move(message));
+    }
+  this->send_message(IrcMessage("BATCH", {"-" + reference_tag}), callback);
 }
 
 void IrcClient::forward_server_message(const IrcMessage& message)
@@ -1342,6 +1401,30 @@ long int IrcClient::get_throttle_limit() const
 void IrcClient::on_cap(const IrcMessage &message)
 {
   const auto& sub_command = message.arguments[1];
+  if (sub_command == "LS") {
+    /**
+     * CAP LS 302 can return either a multiline response or a one line response
+     * - CAP * LS * :multiline
+     * - CAP * LS :last line
+     */
+    const bool last_cap_ls = message.arguments[2] != "*";
+    const auto caps =
+        last_cap_ls ? message.arguments[2] : message.arguments[3];
+    auto caps_parsed = parse_caps(caps);
+    this->cap_ls_response.merge(caps_parsed);
+    if (last_cap_ls) {
+      // The CAP LS response has finished. Cancel the fallback
+      TimedEventsManager::instance().cancel("cap_fallback_" + this->get_unique_identifier());
+      std::erase_if(this->capabilities, [this](auto &pair) {
+        if (this->cap_ls_response.contains(pair.first)) {
+          this->send_message({"CAP", {"REQ", pair.first}});
+          return false;
+        } else
+          return true;
+      });
+    }
+    return;
+  }
   const auto& caps = utils::split(message.arguments[2], ' ', false);
   for (const auto& cap: caps)
     {
@@ -1353,11 +1436,16 @@ void IrcClient::on_cap(const IrcMessage &message)
         }
       Capability& capability = it->second;
       if (sub_command == "ACK")
-        capability.on_ack();
+        {
+          capability.on_ack();
+          this->enabled_capabilities.insert(it->first);
+        }
       else if (sub_command == "NACK")
-        capability.on_nack();
+          capability.on_nack();
       this->capabilities.erase(it);
     }
+  for (const auto& batch: this->batches)
+    log_debug("Batch: ", batch.first, " exists");
   if (this->capabilities.empty())
     this->cap_end();
 }
@@ -1420,4 +1508,96 @@ void IrcClient::cap_end()
 #endif
   this->send_message({"CAP", {"END"}});
   this->bridge.on_irc_client_connected(this->get_hostname());
+}
+
+bool IrcClient::has_capability(const std::string& capability) const
+{
+    auto it = this->enabled_capabilities.find(capability);
+    return it != this->enabled_capabilities.end();
+}
+
+
+const std::optional<const std::string> IrcClient::get_capability_value(const std::string& capability) const
+{
+  return this->cap_ls_response.at(capability);
+}
+
+void IrcClient::on_batch(const IrcMessage& message)
+{
+    if (message.arguments[0][0] == '+')
+      {
+        if (message.arguments.size() < 2)
+            return;
+        if (message.arguments[1] == "draft/multiline" && message.arguments.size() != 3)
+            return;
+        this->batches.emplace(message.arguments[0].substr(1), std::make_pair(std::make_pair(message.prefix, message.arguments), std::vector<IrcMessage>()));
+      }
+    else if (message.arguments[0][0] == '-')
+      {
+        const std::string reference_tag = message.arguments[0].substr(1);
+        this->process_batch(reference_tag);
+        this->batches.erase(reference_tag);
+      }
+    return;
+}
+
+void IrcClient::process_batch(const std::string& reference_tag)
+{
+    auto it = this->batches.find(reference_tag);
+    if (it == this->batches.end())
+        return;
+    if (it->second.first.second[1] == "draft/multiline")
+      {
+        const IrcUser user(it->second.first.first);
+        const std::string nick = user.nick;
+        Iid iid;
+        iid.set_local(it->second.first.second[2]);
+        iid.set_server(this->hostname);
+        bool muc = true;
+        if (!this->get_channel(iid.get_local())->joined)
+          {
+            iid.type = Iid::Type::User;
+            iid.set_local(nick);
+            muc = false;
+          }
+        else
+            iid.type = Iid::Type::Channel;
+
+        std::string body;
+        for (const IrcMessage& message: it->second.second)
+          {
+            auto it_tags = message.tags.find("draft/multiline-concat");
+            if (!body.empty() && it_tags == message.tags.end())
+                body += "\n" + message.arguments[1];
+            else
+                body += message.arguments[1];
+          }
+        if (body.find_first_not_of("\n") == std::string::npos)
+            // Empty message
+            return;
+        this->bridge.send_message(iid, nick, body, muc);
+      }
+    else
+      {
+        for (const IrcMessage& message: it->second.second)
+          {
+            auto it_callback = irc_callbacks.find(message.command);
+            if (it_callback == irc_callbacks.end())
+                continue;
+            const auto& cb = it_callback->second.first;
+            try
+              {
+                (this->*(cb))(message);
+              }
+            catch (const std::exception& e)
+              {
+                log_error("Unhandled exception: ", e.what());
+              }
+          }
+      }
+    return;
+}
+
+const std::string IrcClient::get_unique_identifier() const {
+  return this->bridge.get_jid() + this->hostname;
 }

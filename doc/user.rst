@@ -41,8 +41,9 @@ IRC channels and IRC users have a local part formed like this:
 
 ``name`` can be a channel name or an user nickname. The distinction between
 the two is based on the first character: by default, if the name starts with
-``'#'`` or ``'&'`` (but this can be overridden by the server, using the
-ISUPPORT extension) then it’s a channel name, otherwise this is a nickname.
+``'&'``, ``'#'``, ``'+'`` or ``'!'`` (but this can be overridden by the server,
+using the ISUPPORT extension) then it’s a channel name, otherwise this is a
+nickname.
 
 There is two ways to address an IRC user, using a local part like this:
 ``nickname`` % ``irc_server`` or by using the in-room address of the
@@ -398,12 +399,13 @@ The provided configuration form contains these fields:
   the database.
 - **Max history length**: The maximum number of lines in the history that
   the server is allowed to send when joining a channel.
-- **Persistent**: Overrides the value specified in each individual
-  channel. If this option is set to true, all channels are persistent,
-  whether or not their specific value is true or false. This option is true
-  by default for everyone if the `persistent_by_default` configuration
-  option is true, otherwise it’s false. See below for more details on what a
-  persistent channel is.
+- **Persistent**: If this option is set to true, the persistence setting
+  specified on each individual channel is ignored and all channels are persistent.
+  If this option is set to false, the persistence setting specified on each
+  individual channel is respected.
+  This option defaults to the value of :ref:`persistent_by_default`, which itself
+  defaults to false.
+  See below for more details on what a persistent channel is.
 
 On a server JID
 ~~~~~~~~~~~~~~~
@@ -442,7 +444,8 @@ server.  The provided configuration form contains these fields:
   successful. It can for example be used to identify yourself using
   NickServ, with a command like this: `PRIVMSG NickServ :identify
   PASSWORD`.
-- **Ports**: The list of TCP ports to use when connecting to this IRC server.
+- **Unencrypted ports**: The list of TCP ports to use when connecting to
+  this IRC server.
   This list will be tried in sequence, until the connection succeeds for
   one of them. The connection made on these ports will not use TLS, the
   communication will be insecure. The default list contains 6697 and 6670.
